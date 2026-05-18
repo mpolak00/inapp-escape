@@ -1,0 +1,25 @@
+{
+  "name": "inapp-escape",
+  "version": "1.0.0",
+  "description": "Open any URL in the real browser from inside Instagram, Facebook, TikTok, and other in-app browsers. iOS and Android.",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
+  "keywords": [
+    "instagram", "in-app-browser", "iab", "external-browser",
+    "safari", "chrome", "ios", "android", "deep-link", "intent"
+  ],
+  "author": "mpolak00",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mpolak00/inapp-escape.git"
+  },
+  "files": ["src/", "dist/", "README.md"]
+}

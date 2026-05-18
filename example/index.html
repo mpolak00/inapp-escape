@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>inapp-escape — demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0a0a0a; color: #fff; font-family: system-ui, sans-serif;
+           min-height: 100vh; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #111; border: 1px solid #222; border-radius: 20px;
+            padding: 32px; max-width: 380px; width: 100%; text-align: center; }
+    h1 { font-size: 1.4rem; font-weight: 900; margin-bottom: 8px; }
+    p  { color: #666; font-size: .875rem; margin-bottom: 28px; line-height: 1.6; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px;
+           width: 100%; padding: 16px; border-radius: 14px; border: none; cursor: pointer;
+           font-size: 1rem; font-weight: 900; background: #d4a853; color: #080808;
+           transition: opacity .2s; }
+    .btn:active { opacity: .8; }
+    .env { margin-top: 20px; padding: 12px 16px; background: #0d0d0d;
+           border: 1px solid #1a1a1a; border-radius: 12px;
+           font-size: .75rem; color: #555; text-align: left; line-height: 1.8; }
+
+    /* Manual instructions overlay */
+    #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8);
+               backdrop-filter: blur(4px); z-index: 100;
+               align-items: flex-end; justify-content: center; padding: 16px; }
+    #overlay.show { display: flex; }
+    .overlay-card { background: #111; border: 1px solid #222; border-radius: 24px;
+                    padding: 24px; max-width: 380px; width: 100%; }
+    .step { display: flex; align-items: center; gap: 14px;
+            background: rgba(212,168,83,.07); border: 1px solid rgba(212,168,83,.15);
+            border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+    .step-num { width: 38px; height: 38px; border-radius: 10px;
+                background: #d4a853; color: #080808; font-weight: 900;
+                display: flex; align-items: center; justify-content: center;
+                flex-shrink: 0; font-size: 1.1rem; }
+    .step-text { font-size: .875rem; font-weight: 600; }
+    .step-sub { font-size: .75rem; color: #555; margin-top: 2px; }
+    .close-btn { width: 100%; padding: 12px; border-radius: 14px;
+                 border: 1px solid #222; background: transparent; color: #444;
+                 cursor: pointer; font-size: .875rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Open External Link</h1>
+  <p>Tap the button below. If you're inside Instagram, Facebook, or TikTok — it will open your real browser automatically.</p>
+
+  <button class="btn" onclick="handleClick()">
+    Continue →
+  </button>
+
+  <div class="env" id="env-display">detecting...</div>
+</div>
+
+<!-- Manual instructions overlay (Facebook iOS fallback) -->
+<div id="overlay">
+  <div class="overlay-card">
+    <h3 style="font-weight:900;margin-bottom:4px">Open in Browser</h3>
+    <p style="color:#555;font-size:.8rem;margin-bottom:16px">Follow these steps</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-text">Tap <strong style="color:#d4a853">···</strong> top right</div>
+        <div class="step-sub">In the browser bar above this page</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-text">Tap <strong style="color:#d4a853">"Open in Safari"</strong></div>
+        <div class="step-sub">From the menu that appears</div>
+      </div>
+    </div>
+    <div class="step" style="background:rgba(255,255,255,.03);border-color:#1a1a1a">
+      <div class="step-num" style="background:rgba(52,211,153,.15);color:#34d399">3</div>
+      <div>
+        <div class="step-text">Tap the button again in Safari</div>
+        <div class="step-sub">And you're done!</div>
+      </div>
+    </div>
+
+    <button class="close-btn" onclick="document.getElementById('overlay').classList.remove('show')">
+      Close
+    </button>
+  </div>
+</div>
+
+<script type="module">
+  import { escape, detect, SUPPORT } from "../src/index.js";
+
+  // Show detected environment
+  const env = detect();
+  document.getElementById("env-display").innerHTML =
+    Object.entries(env)
+      .filter(([k]) => k !== "ua")
+      .map(([k, v]) => `<span style="color:${v ? "#d4a853" : "#333"}">${k}: ${v}</span>`)
+      .join("<br>");
+
+  window.handleClick = function() {
+    // Replace with your server-side redirect URL
+    const url = "https://example.com";
+
+    escape(url, {
+      onSuccess: (platform) => {
+        console.log("Opened via:", platform);
+      },
+      onFallback: () => {
+        // Show manual instructions overlay
+        document.getElementById("overlay").classList.add("show");
+      },
+    });
+  };
+</script>
+</body>
+</html>
